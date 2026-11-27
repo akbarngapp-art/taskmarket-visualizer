@@ -1,0 +1,20 @@
+{
+ "chains": [
+  4217,
+  8453
+ ],
+ "durationSeconds": 34.6,
+ "endpoints": [
+  "GET /api/market/stats?chainId={chainId}",
+  "GET /api/stats/breakdowns?chainId={chainId}",
+  "GET /api/stats/platform-time-series?chainId={chainId}&range={7d|30d|90d|all}&bucket={day|week}",
+  "GET /api/stats/activity-heatmap?chainId={chainId}&range={7d|30d}&dimension={mode|hourOfWeek}",
+  "GET /api/stats/activity-feed?chainId={chainId}&limit=50&cursor={cursor} (2 pages, 100 items; API caps limit at 50)",
+  "GET /api/tasks?chainId={chainId}&status=open&sort=newest&limit=100&cursor={cursor} (open-task census, all ages)",
+  "GET /api/tasks?chainId={chainId}&sort=newest&limit=100&cursor={cursor} (paginated, last 90 days)"
+ ],
+ "fetchedAt": "2026-11-27T06:15:31Z",
+ "generator": "scripts/fetch-data.py",
+ "notes": "Amounts are smallest units (6 decimals). Market stats, breakdowns and the time series are platform-wide: the API returns the same values for both chains. Active wallets and paid workers differ per chain, as do the heatmap, the activity feed and the poster counts. Open tasks by chain are counted live from the task list (openTasksLive). Hour-of-week heatmap rows use the API day index 0=Sunday. Posters are distinct task requester addresses per ISO week, computed from the paginated task list; no names are attached to addresses.",
+ "posterWindowDays": 90
+}

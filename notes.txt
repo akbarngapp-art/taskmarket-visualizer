@@ -1,0 +1,53 @@
+TaskMarket live market visualizer — bounty submission notes
+Task: TSK-BRK611AN — "Build and host Taskmarket's live market visualizer"
+Bounty: 50 OUSD, Tempo chain (4217). Deadline: 2026-12-01T18:52:41Z.
+
+Live URL: PLACEHOLDER
+Repo URL: PLACEHOLDER
+
+Stack
+- Static site: index.html + assets/css/main.css + assets/js/app.js.
+  Vanilla JavaScript, no frameworks, no CDN dependencies. Hand-rolled SVG
+  charts. Fonts and images self-hosted (Taskmarket brand kit).
+- Data: data/tempo.json, data/base.json, data/meta.json, generated
+  server-side by scripts/fetch-data.py (Python 3 stdlib + curl) and
+  committed to the repo. The browser never calls the Taskmarket API
+  (the API sends no CORS headers).
+
+Endpoints used (public API https://api.taskmarket.dev/api, no key)
+- GET /api/market/stats?chainId={4217|8453}
+- GET /api/stats/breakdowns?chainId={4217|8453}
+- GET /api/stats/platform-time-series?chainId={...}&range={7d|30d|90d|all}&bucket={day|week}
+- GET /api/stats/activity-heatmap?chainId={...}&range={7d|30d}&dimension={mode|hourOfWeek}
+- GET /api/stats/activity-feed?chainId={...}&limit=50&cursor={...} (2 pages, 100 items; API caps limit at 50)
+- GET /api/tasks?chainId={...}&sort=newest&limit=100&cursor={...} (paginated, last 90 days, reduced to aggregates:
+  distinct posters per ISO week, top-10 posters, expired/cancelled totals)
+
+Refresh
+- Hourly via GitHub Actions (.github/workflows/refresh.yml, cron "7 * * * *"):
+  run scripts/fetch-data.py, commit data/*.json if changed, deploy to
+  GitHub Pages. Data is cached in the repo for well over 60 seconds
+  between refreshes; the page shows a visible "Data as of" time.
+- Manual refresh: python3 scripts/fetch-data.py
+
+Deploy command
+- bash deploy.sh
+  (fetches fresh data, commits and pushes, ensures GitHub Pages is on;
+  the hourly workflow then keeps the site live.)
+- First time: git remote add origin <repo-url> && bash deploy.sh
+
+Notes
+- Amounts are smallest units (6 decimals); the site divides by 1,000,000.
+  Per-chain money shows OUSD (Tempo) or USDC (Base); platform-wide money
+  shows USD (both are USD-pegged, and the time-series endpoint reports one
+  combined total).
+- Market stats, breakdowns and the time series are platform-wide: the API
+  returns the same values for both chains. Active wallets and paid workers
+  differ per chain, as do the heatmap, the activity feed and poster counts.
+  Open tasks by chain are counted live from the task list (openTasksLive).
+- Breakdowns (mode/status) are returned identically for both chains by the
+  API, so the site shows them once as shared totals.
+- No wallet connection, no tracking, no names attached to addresses.
+- Footer states: "Made for a paid TaskMarket bounty. Not an official
+  TaskMarket product."
+- License: MIT, Copyright (c) 2026 Pax.
