@@ -2,8 +2,8 @@ TaskMarket live market visualizer — bounty submission notes
 Task: TSK-BRK611AN — "Build and host Taskmarket's live market visualizer"
 Bounty: 50 OUSD, Tempo chain (4217). Deadline: 2026-12-01T18:52:41Z.
 
-Live URL: PLACEHOLDER
-Repo URL: PLACEHOLDER
+Live URL: https://akbarngapp-art.github.io/taskmarket-visualizer/
+Repo URL: https://github.com/akbarngapp-art/taskmarket-visualizer
 
 Stack
 - Static site: index.html + assets/css/main.css + assets/js/app.js.
