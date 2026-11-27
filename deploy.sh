@@ -33,8 +33,10 @@ if command -v gh >/dev/null 2>&1; then
     -X POST --input "$pages_payload" 2>/dev/null \
     || echo "Pages already configured (or could not be changed automatically)."
   rm -f "$pages_payload"
-  owner="$(gh repo view --json nameWithOwner -q .nameWithOwner | cut -d/ -f1 | tr '[:upper:]' '[:lower:]')"
-  echo "Live site: https://$owner.github.io/$(basename "$(pwd)")/"
+  repo_slug="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
+  owner="${repo_slug%%/*}"
+  repo="${repo_slug##*/}"
+  echo "Live site: https://$owner.github.io/$repo/"
 else
   echo "gh CLI not found; enable Pages manually: repo Settings > Pages > Build and deployment > Deploy from a branch (main, /)."
 fi
