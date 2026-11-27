@@ -33,9 +33,9 @@ bash deploy.sh
 ```
 
 `deploy.sh` fetches fresh data, commits and pushes it, and makes sure
-GitHub Pages is enabled for the repository. The hourly GitHub Actions
-workflow (`.github/workflows/refresh.yml`) then keeps the data fresh and
-redeploys on every run.
+GitHub Pages is enabled for the repository (branch deployment from
+`main`). An hourly scheduled job on the deployment machine re-runs the
+same fetch-commit-push steps, so the data stays fresh.
 
 First-time setup (repository already created on GitHub):
 
@@ -62,9 +62,13 @@ time-series endpoint reports one combined total).
 
 ## Refresh method and frequency
 
-- `scripts/fetch-data.py` runs hourly in GitHub Actions
-  (`.github/workflows/refresh.yml`, cron `7 * * * *`), commits
-  `data/*.json` when they change, and redeploys the site to GitHub Pages.
+- `scripts/fetch-data.py` runs hourly from a scheduled job on the
+  deployment machine (cron `7 * * * *`), commits `data/*.json` when
+  they change, and pushes; GitHub Pages serves the `main` branch, so
+  every push redeploys the site. An equivalent GitHub Actions workflow
+  is included at `ops/refresh.yml` — move it to `.github/workflows/`
+  to run the refresh inside Actions instead (needs a token with the
+  `workflow` scope).
 - Run it locally any time:
 
 ```sh
@@ -100,7 +104,7 @@ assets/fonts/               Instrument Serif, Inter Tight, Departure Mono (OFL, 
 assets/img/                 Taskmarket lockup, mark, social image
 scripts/fetch-data.py       hourly server-side fetch
 data/                       tempo.json, base.json, meta.json (generated)
-.github/workflows/          refresh.yml (hourly fetch + Pages deploy)
+ops/refresh.yml             equivalent GitHub Actions workflow (optional)
 notes.txt                   bounty submission notes
 ```
 

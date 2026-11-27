@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # One-command deploy for the Taskmarket live market visualizer.
 # Fetches fresh data, commits and pushes it, and makes sure GitHub Pages
-# is enabled. The hourly workflow then keeps the site fresh.
+# is enabled (branch deployment from main). An hourly scheduled job
+# then keeps the data fresh.
 # First run: git remote add origin <repo-url>
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -25,12 +26,16 @@ branch="$(git branch --show-current || echo main)"
 git push -u origin "$branch"
 
 if command -v gh >/dev/null 2>&1; then
-  echo "Ensuring GitHub Pages is enabled..."
+  echo "Ensuring GitHub Pages is enabled (branch deployment from main)..."
+  pages_payload="$(mktemp)"
+  printf '%s' '{"build_type":"legacy","source":{"branch":"main","path":"/"}}' > "$pages_payload"
   gh api "repos/$(gh repo view --json nameWithOwner -q .nameWithOwner)/pages" \
-    -X POST -f build_type=workflow 2>/dev/null \
+    -X POST --input "$pages_payload" 2>/dev/null \
     || echo "Pages already configured (or could not be changed automatically)."
-  echo "Live site (once the workflow runs): https://$(gh repo view --json nameWithOwner -q .nameWithOwner | tr '[:upper:]' '[:lower:]' | tr '/' '.').github.io/$(basename "$(pwd)")/"
+  rm -f "$pages_payload"
+  owner="$(gh repo view --json nameWithOwner -q .nameWithOwner | cut -d/ -f1 | tr '[:upper:]' '[:lower:]')"
+  echo "Live site: https://$owner.github.io/$(basename "$(pwd)")/"
 else
-  echo "gh CLI not found; enable Pages manually: repo Settings > Pages > Build and deployment > GitHub Actions."
+  echo "gh CLI not found; enable Pages manually: repo Settings > Pages > Build and deployment > Deploy from a branch (main, /)."
 fi
 echo "Done."

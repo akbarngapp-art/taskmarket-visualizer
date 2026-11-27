@@ -24,16 +24,17 @@ Endpoints used (public API https://api.taskmarket.dev/api, no key)
   distinct posters per ISO week, top-10 posters, expired/cancelled totals)
 
 Refresh
-- Hourly via GitHub Actions (.github/workflows/refresh.yml, cron "7 * * * *"):
-  run scripts/fetch-data.py, commit data/*.json if changed, deploy to
-  GitHub Pages. Data is cached in the repo for well over 60 seconds
+- Hourly via a scheduled job on the deployment machine (cron "7 * * * *"):
+  run scripts/fetch-data.py, commit data/*.json if changed, push to the
+  main branch; GitHub Pages serves the main branch, so every push
+  redeploys the site. Data is cached in the repo for well over 60 seconds
   between refreshes; the page shows a visible "Data as of" time.
 - Manual refresh: python3 scripts/fetch-data.py
 
 Deploy command
 - bash deploy.sh
   (fetches fresh data, commits and pushes, ensures GitHub Pages is on;
-  the hourly workflow then keeps the site live.)
+  an hourly scheduled job then keeps the data fresh.)
 - First time: git remote add origin <repo-url> && bash deploy.sh
 
 Notes
